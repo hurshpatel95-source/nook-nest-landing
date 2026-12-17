@@ -27,25 +27,15 @@
   });
 })();
 
-// Film of the inside. It starts silent, because browsers only allow sound after a tap;
-// "Turn music on" unmutes it. Visitors who ask for less motion get a still frame and a Play button.
+// Film of the inside: silent, always playing, no controls. Browsers sometimes hold a video back
+// (a phone in low power mode, a tab opened in the background), so start it again at the first chance.
 (function () {
-  var v = document.getElementById('inside'), sound = document.getElementById('film-sound'), play = document.getElementById('film-play');
-  if (!v || !sound || !play) return;
-  function sync() {
-    play.textContent = v.paused ? 'Play' : 'Pause';
-    sound.textContent = v.muted ? 'Turn music on' : 'Turn music off';
-    sound.setAttribute('aria-pressed', v.muted ? 'false' : 'true');
-  }
-  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { v.removeAttribute('autoplay'); v.pause(); }
-  sound.addEventListener('click', function () {
-    v.muted = !v.muted;
-    if (!v.muted && v.paused) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
-    sync();
-  });
-  play.addEventListener('click', function () {
-    if (v.paused) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } else { v.pause(); }
-  });
-  ['play', 'pause', 'volumechange'].forEach(function (e) { v.addEventListener(e, sync); });
-  sync();
+  var v = document.getElementById('inside');
+  if (!v) return;
+  v.muted = true;
+  function go() { if (v.paused) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } }
+  go();
+  v.addEventListener('canplay', go);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) go(); });
+  ['touchstart', 'pointerdown', 'scroll', 'keydown'].forEach(function (e) { window.addEventListener(e, go, { passive: true }); });
 })();
