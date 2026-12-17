@@ -1,4 +1,4 @@
-// Nook & Nest landing page: inline sign-up.
+// Nook & Nest landing page: the film of the inside, and the inline sign-up.
 (function () {
   // Sign-up: ask Mailchimp in the background so the visitor stays on the page.
   // If that fails for any reason, fall back to the normal form post in a new tab.
@@ -25,4 +25,27 @@
       setTimeout(fallback, 8000);
     });
   });
+})();
+
+// Film of the inside. It starts silent, because browsers only allow sound after a tap;
+// "Turn music on" unmutes it. Visitors who ask for less motion get a still frame and a Play button.
+(function () {
+  var v = document.getElementById('inside'), sound = document.getElementById('film-sound'), play = document.getElementById('film-play');
+  if (!v || !sound || !play) return;
+  function sync() {
+    play.textContent = v.paused ? 'Play' : 'Pause';
+    sound.textContent = v.muted ? 'Turn music on' : 'Turn music off';
+    sound.setAttribute('aria-pressed', v.muted ? 'false' : 'true');
+  }
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { v.removeAttribute('autoplay'); v.pause(); }
+  sound.addEventListener('click', function () {
+    v.muted = !v.muted;
+    if (!v.muted && v.paused) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+    sync();
+  });
+  play.addEventListener('click', function () {
+    if (v.paused) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } else { v.pause(); }
+  });
+  ['play', 'pause', 'volumechange'].forEach(function (e) { v.addEventListener(e, sync); });
+  sync();
 })();
